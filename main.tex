@@ -1,0 +1,949 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+% Use aspectratio=43 (or remove the option) for classic 4:3 slides.
+
+% ---------------- Theme ----------------
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+% Madrid (infolines) footline, showing only the current slide number (no "/ total")
+\makeatletter
+\setbeamertemplate{footline}{%
+	\leavevmode%
+	\hbox{%
+		\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+			\usebeamerfont{author in head/foot}\insertshortauthor~~\beamer@ifempty{\insertshortinstitute}{}{(\insertshortinstitute)}
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+			\usebeamerfont{title in head/foot}\insertshorttitle
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+			\usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
+			\insertframenumber{}\hspace*{2ex}
+		\end{beamercolorbox}}%
+	\vskip0pt%
+}
+\makeatother
+
+% ---------------- Packages ----------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{transparent} % fading in \libpackagesframe % valign=c for \includegraphics
+\usepackage{amsmath, amssymb}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing, calc, arrows.meta}
+\usepackage{pgfplots} % rolling-resistance tanh plot
+\pgfplotsset{compat=1.18}
+
+\graphicspath{{img/}{../Latex/img/}}
+
+% Modelica listings (same definition as the thesis)
+\lstdefinelanguage{Modelica}{
+	keywords={
+		algorithm, and, annotation, block, break, class, connect, connector,
+		constant, discrete, each, else, elseif, elsewhen, encapsulated, end,
+		enumeration, equation, expandable, extends, external, false, final,
+		flow, for, function, if, import, in, initial, inner, input, loop,
+		model, not, operator, or, outer, output, package, parameter, partial,
+		protected, public, record, redeclare, replaceable, return, stream,
+		then, true, type, when, while, within
+	},
+	sensitive=true,
+	comment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]'
+}
+\lstset{
+	language=Modelica,
+	basicstyle=\scriptsize\ttfamily,
+	keywordstyle=\color{blue}\bfseries,
+	commentstyle=\color{gray}\itshape,
+	stringstyle=\color{teal},
+	showstringspaces=false,
+	breaklines=true,
+	frame=single
+}
+
+% ---------------- Title information ----------------
+\title[Simulador de dinámica vehicular]{Simulador en tiempo real de dinámica vehicular usando modelos orientados a objetos}
+\author[J. S. Valero]{Juan Segundo Valero}
+\institute[UNR]{Universidad Nacional de Rosario}
+\date{\today}
+
+\newcommand{\degree}{Tesina de Grado}
+\newcommand{\career}{Licenciatura en Ciencias de la Computación}
+\newcommand{\legajo}{V-3012/1}
+\newcommand{\director}{Dr. Ernesto Kofman}
+
+% Small logo in the top-right corner of every regular slide
+\logo{\includegraphics[height=0.9cm]{logo-unr.png}}
+
+% ---------------- Title page (mirrors the thesis cover) ----------------
+\setbeamertemplate{title page}{%
+	\begin{center}
+		\vspace*{-0.5\baselineskip}
+		% Double rule above the title
+		\rule{\linewidth}{1.6pt}\vspace*{-\baselineskip}\vspace*{2pt}
+		\rule{\linewidth}{0.4pt}\\[0.6\baselineskip]
+
+		{\usebeamercolor[fg]{normal text}\Large\inserttitle\par}
+		\vspace*{0.3\baselineskip}
+
+		% Double rule below the title
+		\rule{\linewidth}{0.4pt}\vspace*{-\baselineskip}\vspace{3.2pt}
+		\rule{\linewidth}{1.6pt}\\[0.8\baselineskip]
+
+		\begin{columns}[c]
+			\begin{column}{0.3\textwidth}
+				\centering
+				\includegraphics[width=0.75\linewidth]{logo-unr.png}
+			\end{column}
+			\begin{column}{0.6\textwidth}
+				\centering
+				{\scshape\small \degree\\[0.2\baselineskip] \career\par}
+				\vspace*{0.8\baselineskip}
+				{\large Autor: \insertauthor\par}
+				{\small Legajo: \legajo\par}
+				\vspace*{0.6\baselineskip}
+				{\large Director: \director\par}
+				\vspace*{0.8\baselineskip}
+				{\scshape\small \insertdate\par}
+			\end{column}
+		\end{columns}
+	\end{center}
+}
+
+% ---------------- Section divider slides ----------------
+% Automatically inserts a slide with the section name at the start of
+% every \section. Use \section*{...} to skip it for a given section.
+\setbeamertemplate{section page}{%
+	\begin{centering}
+		\begin{beamercolorbox}[sep=12pt,center,rounded=true,shadow=true]{part title}
+			\usebeamerfont{section title}\insertsection\par
+		\end{beamercolorbox}
+	\end{centering}
+}
+\AtBeginSection[]{%
+	\begin{frame}[plain, noframenumbering]
+		\sectionpage
+	\end{frame}
+}
+
+% ---------------- Modelica library packages slide ----------------
+% \libpackagesframe{k}: k = 0 shows all three packages normally;
+% k = 1, 2 or 3 highlights that package and fades the other two.
+\newcommand{\libfaded}{0.2} % opacity of the non-highlighted packages
+\newcommand{\libpackage}[4]{% #1 highlighted index, #2 this index, #3 title, #4 image
+	\begin{column}{0.3\textwidth}
+		\centering
+		\ifnum#1=0 \def\libop{1}\else\ifnum#1=#2 \def\libop{1}\else\let\libop\libfaded\fi\fi
+		\begingroup\transparent{\libop}%
+		{\usebeamercolor[fg]{structure}\large #3\par}
+		\vspace{0.5em}
+		\includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{#4}\par
+		\endgroup
+	\end{column}%
+}
+\newcommand{\libpackagesframe}[1]{%
+	\begin{frame}{Librería de Modelica}
+		\begin{columns}[T]
+			\libpackage{#1}{1}{Roads}{RoadLogo.png}
+			\libpackage{#1}{2}{Cars}{CarLogo.png}
+			\libpackage{#1}{3}{Interfaces}{UDPInputLogo.png}
+		\end{columns}
+	\end{frame}
+}
+
+% ---------------- Document ----------------
+\begin{document}
+
+% Title slide: no corner logo, no footline
+{
+	\setbeamertemplate{logo}{}
+	\setbeamertemplate{footline}{}
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+}
+
+\begin{frame}{Contenido}
+	\tableofcontents
+\end{frame}
+
+\section{Introducción}
+
+\begin{frame}{Motivación}
+	El prototipado digital de vehículos ha adquirido una importancia fundamental:
+	\begin{itemize}
+	\item Aumento en los costos de desarrollo y fabricación
+	\item Creciente complejidad de los sistemas vehiculares
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Motivación}
+	Por esto se está migrando al uso de simulaciones avanzadas.\\
+	Permiten evaluar diferentes enfoques de diseño en las
+	etapas tempranas de construcción.
+	\begin{itemize}
+		\item Reduce los costos
+		\item Facilita la detección de errores
+		\item Permite analizar cómo se comporta dinámicamente el sistema en su conjunto
+	\end{itemize}
+	\pause
+	Estas simulaciones se suelen utilizar en entornos \textit{Driver-in-the-loop}:
+	\begin{itemize}
+		\item Disponibilizan un entorno virtual fiel a la realidad
+		\item Reduce costos y riesgos
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Motivación}
+	Se necesita que la herramienta sea modular y flexible, para poder:
+	\begin{itemize}
+		\item Escalar la complejidad
+		\pause
+		\item Agregar y complejizar modelos
+		\pause
+		\item Intercambiar componentes de hardware manteniendo compatibilidad con el sistema
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Motivación}
+	\begin{center}
+		\hspace*{\fill}
+		\includegraphics[height=2cm, valign=c]{logo-assetto-corsa.pdf}
+		\hfill
+		\includegraphics[height=2cm, valign=c]{logo-rfpro.pdf}
+		\hfill
+		\includegraphics[height=1.2cm, valign=c]{logo-modelon.pdf}
+		\hspace*{\fill}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Objetivos}
+	Se van a desarrollar:
+	\begin{itemize}
+		\item Librería en C++ para interactuar con el hardware
+		\pause
+		\item Modelo computacional en Modelica, encargado de las físicas
+		\pause
+		\item Entorno visualizador en Unity
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos}
+	Puntos de desarrollo clave:
+	\begin{itemize}
+		\item Ejecución en tiempo real
+		\pause
+		\item Arquitectura modular
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos}
+	Se va a concentrar el desarrollo:
+	\begin{itemize}
+		\item Simulación del chasis
+		\pause
+		\item Simulación de la cinemática de la suspensión
+		\pause
+	\end{itemize}
+	Sin embargo:
+	\begin{itemize}
+		\item Modelica permite escalar el modelado
+		\pause
+		\item Las tres partes del sistema son intercambiables
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Modelado y simulación}
+	Modelado:
+	\begin{itemize}
+		\item Extracción de conocimiento de un sistema físico
+		\pause
+		\item Organización de este conocimiento de forma adecuada
+		\pause
+	\end{itemize}
+	\pause
+	Simulación:
+	\begin{itemize}
+		\pause
+		\item Desarrollo de experimentos sobre este modelo
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Simulaciones Man-In-The-Loop}
+	Entornos de simulación que integran a un humano en el control del sistema.
+	\pause
+	\begin{itemize}
+		\item Indispensable cuando las decisiones del operador no pueden ser replicados mediante algoritmos deterministas
+		\pause
+		\item El nivel de fidelidad y de inmersión de estos sistemas puede contribuir a transferencia de habilidades al mundo real
+		\pause
+		\item Es la única forma de poder evaluar errores y reacciones humanas ante situaciones críticas o límites.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Simulación de sistemas continuos}
+	\begin{itemize}
+		\item Variables del sistema evolucionan de forma ininterrumpida en el tiempo
+		\pause
+		\item Se define a través de ODE y DAE que definen el comportamiento del modelo
+		\pause
+	\end{itemize}
+	
+	Se utiliza este enfoque por la naturaleza de un vehículo:
+		\begin{itemize}
+		\item Se involucran eventos de alta y baja frecuencia
+		\pause
+		\item Es fundamental que el estado vehículo se defina para cualquier instante t
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Tipos de ecuaciones}
+	ODE:
+	\begin{equation}
+		\dot{\mathbf{x}}(t) = \mathbf{f}\bigl(\mathbf{x}(t), \mathbf{u}(t), t\bigr), \qquad \mathbf{x}(t_0) = \mathbf{x}_0
+		\label{eq:state_space}
+	\end{equation}
+	
+	\pause
+	DAE:
+	\begin{equation}
+		\mathbf{f}\bigl(\mathbf{x}, \dot{\mathbf{x}}, \mathbf{u}, t\bigr) = \mathbf{0}
+		\label{eq:implicit_dae}
+	\end{equation}
+	
+\end{frame}
+
+
+\begin{frame}{Solvers}
+	Métodos de integración numérica para resolver DAEs
+	\begin{itemize}
+		\item DASSL
+		
+		\begin{itemize}
+			\pause
+			\item Solver por defecto de OpenModelica
+			\pause
+			\item Trabaja directamente sobre la forma implícita $F(t,y,\dot{y})=0$
+		\end{itemize}
+		
+		\pause
+		\item CVODE
+		\begin{itemize}
+			\pause
+			\item Trabaja sobre la forma explícita $f(t,y)=\dot{y}$
+			\pause
+			\item Se reduce el sistema a índice 1 o forma ODE
+		\end{itemize}
+	\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{Modelica}
+	\begin{itemize}
+		\item Lenguaje de modelado orientado a objetos
+		\pause
+		\item Diseñado para representar sistemas físicos dinámicos
+		\pause
+		\item Estrictamente un lenguaje de modelado
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Modelica}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\textwidth]{Example.png}
+		\caption{Ejemplo de modelo en Modelica.}
+	\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Modelica}
+	
+\begin{lstlisting}
+model Example
+Modelica.Mechanics.Translational.Components.Mass mass(m = 1);
+Modelica.Mechanics.Translational.Components.Fixed fixed;
+Modelica.Mechanics.Translational.Components.Damper damper(d = 5);
+Modelica.Mechanics.Translational.Components.Spring spring(s_rel(start = 0), c = 10, s_rel0 = 2);
+equation
+connect(mass.flange_b, damper.flange_a);
+connect(damper.flange_b, fixed.flange;
+connect(spring.flange_a, mass.flange_b);
+connect(spring.flange_b, fixed.flange);
+end Example;
+\end{lstlisting}
+	
+\end{frame}
+
+
+\begin{frame}{Librería MultiBody}
+	Librería perteneciente a la \textit{Modelica Standard Library}
+	
+	\pause
+	\begin{itemize}
+		\item Proporciona un conjunto de modelos para componentes mecánicos tridimensionales
+		\pause
+		\item Se conecta mediante un marco de referencia común 
+		\pause
+		\item Incluye un motor de animación 3D integrado dentro de OpenModelica
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Librería MultiBody}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\textwidth]{bodybox.png}
+		\caption{Ejemplo de visualizador en Modelica.}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{Librería DeviceDrivers}
+	Para comunicación del modelo en Modelica con componentes externos
+	\pause
+	\begin{itemize}
+		\item Primera aproximación para conectar Modelica con Unity
+		\pause
+		\item Utilizado para orquestar la comunicación UDP desde Modelica
+		\pause
+		\item Encargado de la sincronización con el tiempo real
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Visualizadores}
+	Herramienta encargada de presentar el entorno al conductor.
+	\pause
+	\begin{itemize}
+		\item Debe poder recibir procesar y renderizar los datos del vehículo
+		\pause
+		\item Requiere baja latencia y buena fidelidad para convencer al conductor
+		\pause
+		\item Necesita ser lo suficientemente genérico para poder ser modificado fácilmente
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Unity}
+	Motor gráfico cross-platform utilizado principalmente para videojuegos. \\
+	Se seleccionó por sus siguientes características:
+	\pause
+	\begin{itemize}
+		\item Arquitectura flexible
+		\pause
+		\item Extensa documentación
+		\pause
+		\item Facilidad para integrarse con herramientas externas
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Trabajos anteriores}
+	\begin{center}
+		\hspace*{\fill}
+		\includegraphics[height=1.6cm, valign=c]{logo-honda.pdf}
+		\hfill
+		\includegraphics[height=1.1cm, valign=c]{logo-rimac.pdf}
+		\hfill
+		\includegraphics[height=2cm, valign=c]{logo-bmw.pdf}
+		\hspace*{\fill}
+	\end{center}
+\end{frame}
+
+\section{Desarrollo}
+
+\begin{frame}{Estructura del trabajo}
+	\begin{columns}[T]
+		\begin{column}{0.45\textwidth}
+			\begin{block}{Entorno}
+				Interfaz para el hardware, entorno visual para el conductor
+			\end{block}
+		\end{column}
+		\begin{column}{0.45\textwidth}
+			\begin{block}{Físicas}
+				Modelo realizado en Modelica, comprende las físicas del entorno y del vehículo
+			\end{block}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+% Overview of the three packages
+\libpackagesframe{0}
+
+% One slide per package, highlighting it. Move each of these to the
+% start of the part that describes that package.
+\libpackagesframe{1} % Roads
+
+\begin{frame}{Roads}
+
+		\begin{figure}
+			\centering
+			\includegraphics[angle=90, width=\textwidth, height=0.7\textheight, keepaspectratio]{Road.png}
+			\caption{Diagrama de bloques del modelo Road generado en OpenModelica.}
+		\end{figure}
+
+	
+\end{frame}
+\begin{frame}{Terrains}
+	Paquete que gestiona la geometría del terreno.\\
+	\vspace{0.8em}
+	\textbf{TerrainMap}:
+	\begin{itemize}
+		\item Expone la función \textit{getZ(x,y)} que devuelve la coordenada Z de la superficie
+		\item Puede ser reemplazada por cualquier implementación siempre que respete ese contrato
+	\end{itemize}
+	\textbf{TerrainVisualizer}:
+	\begin{itemize}
+		\item Encargado de renderizar el entorno en el visualizador de Modelica
+		\item Limitado por el compilador de OpenModelica, solo grafica planos
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Floor}
+	\begin{columns}[b]
+		\begin{column}{0.45\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=\linewidth, height=0.6\textheight, keepaspectratio]{Floor4Corners.png}
+				\caption{Diagrama de bloques del modelo Floor4Corners generado en OpenModelica.}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.45\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=\linewidth, height=0.6\textheight, keepaspectratio]{Floor.png}
+				\caption{Diagrama de bloques del modelo Floor generado en OpenModelica.}
+			\end{figure}
+		\end{column}
+	\end{columns}
+\end{frame}
+\begin{frame}{GroundSpring}
+	Fórmula de fuerza normal vertical aplicada sobre el neumático:
+	\begin{equation*}
+		F_y = \max\!\left(0,\; c \cdot \bigl[\,h(x, z) + R_\text{wheel} - y\,\bigr] - d \cdot \dot{y}\right)
+	\end{equation*}
+
+\end{frame}
+
+\begin{frame}{GroundFriction}
+	Fórmula de demanda de fuerza de fricción longitudinal y lateral:
+	\begin{equation*}
+		\mathbf{F}_\text{dem} = f_\text{ramp} \Bigl[ -\mu_\text{long}\,\bigl(v_\text{long} - \omega_z\, R_\text{wheel}\bigr)\, \hat{\mathbf{e}}_\text{heading} \;-\; \mu_\text{lat}\, v_\text{lat}\, \hat{\mathbf{e}}_\text{axle} \Bigr]
+	\end{equation*}
+	\pause
+	\vspace{0.8em}
+	Fórmula del círculo de fricción:
+	\begin{equation*}
+		\mathbf{F}_\text{friction} =
+		\begin{cases}
+			\mathbf{F}_\text{dem} & \text{si } \|\mathbf{F}_\text{dem}\| \le \mu_\text{peak}\, N \\[6pt]
+			\mu_\text{peak}\, N \cdot \dfrac{\mathbf{F}_\text{dem}}{\|\mathbf{F}_\text{dem}\|} & \text{si } \|\mathbf{F}_\text{dem}\| > \mu_\text{peak}\, N
+		\end{cases}
+	\end{equation*}
+	\vspace{0.8em}
+	\pause
+	Si la demanda supera el límite, se satura conservando su dirección: avance y giro comparten el agarre disponible.
+\end{frame}
+
+\begin{frame}{GroundFriction}
+	\begin{columns}[c]
+		\begin{column}{0.4\textwidth}
+			Fórmula original de resistencia de rodadura:
+			\begin{equation*}
+			-C_\text{rr} N \operatorname{sign}(v_\text{long})
+			\end{equation*}
+			\pause
+			Fórmula aplicada para evitar discontinuidades:
+			\begin{equation*}
+				\mathbf{F}_\text{rr} = -C_\text{rr}\, N \, \tanh\!\left(\frac{v_\text{long}}{v_\text{rr}}\right) \hat{\mathbf{e}}_\text{heading}
+			\end{equation*}
+		\end{column}
+		\pause
+		\begin{column}{0.58\textwidth}
+			\centering
+			% Rolling resistance: ideal sign() law vs. tanh regularization
+			\begin{tikzpicture}[font=\scriptsize]
+				\def\vrr{0.3}
+				\begin{axis}[
+					width=\linewidth, height=5.6cm,
+					xmin=-1.5, xmax=1.5, ymin=-1.35, ymax=1.35,
+					axis lines=middle,
+					xlabel={$v_\text{long}$ [m/s]}, ylabel={$F_\text{rr}$},
+					xlabel style={at={(ticklabel* cs:1)}, anchor=north east, yshift=-2ex},
+					ylabel style={at={(ticklabel* cs:1)}, anchor=south},
+					xtick={-1.5,-1,1,1.5},
+					xticklabels={$-1{,}5$,$-1$,$1$,$1{,}5$},
+					% y values are in units of C_rr N (the curves run from -1 to 1);
+					% tick labels are placed by hand below, on the side free of curves
+					ytick={-1,1}, yticklabels={},
+					legend style={at={(0.5,-0.08)}, anchor=north, draw=none, cells={anchor=west}},
+					clip=false,
+					set layers,
+				]
+					% Transition band |v| < v_rr
+					\pgfonlayer{axis background}
+					\fill[orange!15] (axis cs:-\vrr,-1.35) rectangle (axis cs:\vrr,1.35);
+					\endpgfonlayer
+					\draw[orange!70!black, dotted] (axis cs:-\vrr,-1.35) -- (axis cs:-\vrr,1.35);
+					\draw[orange!70!black, dotted] (axis cs:\vrr,-1.35) -- (axis cs:\vrr,1.35);
+					\draw[<->, orange!70!black] (axis cs:-\vrr,-1.22) -- node[below]{$\pm v_\text{rr}$} (axis cs:\vrr,-1.22);
+
+					% Ideal law -sign(v) with its jump, and the tanh ramp
+					\addplot[gray, thick, dashed, domain=-1.5:0] {1};
+					\addlegendentry{$-\operatorname{sign}(v_\text{long})$ (ley ideal)}
+					\addplot[blue!70!black, very thick, domain=-1.5:1.5, samples=200] {-tanh(x/\vrr)};
+					\addlegendentry{$-\tanh(v_\text{long}/v_\text{rr})$, $v_\text{rr}=0{,}3$ m/s}
+					\addplot[gray, thick, dashed, domain=0:1.5, forget plot] {-1};
+
+					\draw[gray, dashed] (axis cs:0,1) -- (axis cs:0,-1);
+					\fill[white, draw=gray, thick] (axis cs:0,1) circle (2pt);
+					\fill[white, draw=gray, thick] (axis cs:0,-1) circle (2pt);
+					\fill[gray] (axis cs:0,0) circle (2pt);
+					\node[anchor=south west, inner sep=2pt] at (axis cs:0.03,1) {$C_\text{rr}N$};
+					\node[anchor=south east, inner sep=2pt] at (axis cs:-0.03,-1) {$-C_\text{rr}N$};
+					\node[gray!50!black, anchor=west, align=left] at (axis cs:0.05,0.55) {salto de $2\,C_\text{rr}N$};
+				\end{axis}
+			\end{tikzpicture}
+		\end{column}
+	\end{columns}
+\end{frame}
+\begin{frame}{GroundFriction}
+	Fuerza total de contacto:
+	\begin{equation*}
+		\mathbf{F}_\text{contact} = \mathbf{F}_\text{friction} + \mathbf{F}_\text{rr}
+	\end{equation*}
+	Torque aplicado a nivel de parche de rueda:
+	\begin{equation*}
+		\boldsymbol{\tau} = \{0,\, -R_\text{wheel},\, 0\} \times \mathbf{F}_\text{contact}
+	\end{equation*}
+\end{frame}
+
+\begin{frame}{AeroDrag}
+	\begin{columns}[c]
+		\begin{column}{0.45\textwidth}
+			Aplica una fuerza de arrastre sobre el chasis.
+			\begin{equation}
+				\mathbf{F}_\text{drag} = -\tfrac{1}{2}\, \rho\, C_d\, A\, \lVert \mathbf{v} \rVert\, \mathbf{v}
+			\end{equation}
+			\begin{itemize}
+				\item No se modela el \textit{downforce} ni el desplazamiento del centro de presión
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.53\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=\linewidth, height=0.6\textheight, keepaspectratio]{AeroDrag.png}
+				\caption{Diagrama de bloques del modelo AeroDrag generado en OpenModelica.}
+			\end{figure}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\libpackagesframe{2} % Cars
+\begin{frame}{Cars}
+	% Same height for the three photos (no cropping), names underneath
+	\begin{center}
+		\setlength{\tabcolsep}{0.15cm}
+		\begin{tabular}{ccc}
+			\includegraphics[height=2.75cm]{fford.jpg} &
+			\includegraphics[height=2.75cm]{civicek.jpg} &
+			\includegraphics[height=2.75cm]{e36.jpg} \\[0.3em]
+			\small\shortstack{\texttt{Car}\\Formula Ford 1600} &
+			\small\shortstack{\texttt{CivicEKCar}\\Honda Civic EK} &
+			\small\shortstack{\texttt{E36Car}\\BMW Serie 3 E36} \\
+		\end{tabular}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Car: Ejemplo completo}
+	\centering
+	\includegraphics[width=\textwidth, height=0.87\textheight, keepaspectratio]{Car.png}
+\end{frame}
+\libpackagesframe{3} % Interfaces
+
+\begin{frame}{Chassis}
+	
+	Define la estructura del chasis del vehículo:
+	\pause
+	\begin{itemize}
+		\item Toma la masa como parámetro
+		\item Tiene único conector que actúa como marco de referencia del centro del chasis
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{RectangularChassis}
+	
+	Extiende la interfaz \textit{Chassis} e instancia un \textit{BodyBox}:
+	\pause
+	\begin{itemize}
+		\item Paralelepípedo que calcula automáticamente sus inercias a partir de sus dimensiones y densidad
+		\item El centro de masa está en el mismo lugar que el marco definido
+		\item Abstracción que se determinó suficiente para el alcance de esta tesina
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{RectangularChasis}
+	\begin{align*}
+		I_{xx} &= \frac{m}{12}\,(h^2 + w^2) \quad \text{(inercia de balanceo, \textit{roll})} \\
+		I_{yy} &= \frac{m}{12}\,(l^2 + w^2) \quad \text{(inercia de guiñada, \textit{yaw})} \\
+		I_{zz} &= \frac{m}{12}\,(l^2 + h^2) \quad \text{(inercia de cabeceo, \textit{pitch})}
+	\end{align*}
+\end{frame}
+
+\begin{frame}{Steering}
+	Abstrae la conversión del comando de volante al ángulo de giro de las ruedas.\\
+	La implementación \textit{MockSteering} aplica un mapeo lineal entre ambos:\\
+	\begin{equation*}
+		\delta = \delta_\text{max} \cdot u_\text{steer}
+	\end{equation*}
+\end{frame}
+
+\begin{frame}{Transmission}
+	Abstrae la generación del par motor hacia el diferencial a partir del comando de acelerador.
+	\pause
+	\begin{itemize}
+		\item Toma un real \textit{pedalInput} y tiene una salida rotacional \textit{torqueOut}
+		\pause
+		\item Actúa como una combinación de motor y transmisión
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{MockTransmission}
+	Para simplificar el modelado, se implementó un modelo de prueba simple, que actúa como un motor/transmisión de una marcha. \\
+	Convierte el comando de pedal en par con una relación directa:
+	\pause
+	\begin{equation}
+		\tau_\text{motor} = k_\tau \cdot u_\text{pedal}
+	\end{equation}
+	\begin{itemize}
+		\item No tiene retroalimentación de velocidad.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Brake}
+	Modela el comportamiento del disco de freno.\\
+	\textbf{DiscBrake}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\textwidth]{DiscBrake.png}
+		\caption{Figura tomada de la tesina.}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{Brake}
+	\begin{columns}[c]
+		\begin{column}{0.4\textwidth}
+			El par de frenado resultante sigue el modelo de fricción de Coulomb
+			\pause
+
+			\begin{itemize}
+				\item Fórmula original:
+
+			\begin{equation*}
+				\tau_\text{Coulomb} = -\mu_p \cdot N_{max} \cdot r_\text{eff} \cdot \text{sign}(\omega)
+			\end{equation*}
+				\item Fórmula aplicada:
+				\begin{equation*}
+					\tau_\text{ideal} = -u \cdot \tau_\text{max} \cdot \text{sign}(\omega)
+				\end{equation*}
+			\end{itemize}
+		\end{column}
+		\pause
+		\begin{column}{0.58\textwidth}
+			\centering
+			% Brake torque: ideal Coulomb sign() law vs. tanh regularization
+			\begin{tikzpicture}[font=\scriptsize]
+				\def\ks{10}
+				\def\w{0.1}% transition half-width 1/k_s
+				\begin{axis}[
+					width=\linewidth, height=5.6cm,
+					xmin=-0.5, xmax=0.5, ymin=-1.35, ymax=1.35,
+					axis lines=middle,
+					xlabel={$\omega$ [rad/s]}, ylabel={$\tau_\text{freno}$},
+					xlabel style={at={(ticklabel* cs:1)}, anchor=north east, yshift=-2ex},
+					ylabel style={at={(ticklabel* cs:1)}, anchor=south},
+					xtick={-0.5,-0.3,0.3,0.5},
+					xticklabels={$-0{,}5$,$-0{,}3$,$0{,}3$,$0{,}5$},
+					% y values are in units of u*tau_max; labels placed by hand below
+					ytick={-1,1}, yticklabels={},
+					legend style={at={(0.5,-0.08)}, anchor=north, draw=none, cells={anchor=west}},
+					clip=false,
+					set layers,
+				]
+					% Transition band |omega| < 1/k_s
+					\pgfonlayer{axis background}
+					\fill[orange!15] (axis cs:-\w,-1.35) rectangle (axis cs:\w,1.35);
+					\endpgfonlayer
+					\draw[orange!70!black, dotted] (axis cs:-\w,-1.35) -- (axis cs:-\w,1.35);
+					\draw[orange!70!black, dotted] (axis cs:\w,-1.35) -- (axis cs:\w,1.35);
+					\draw[<->, orange!70!black] (axis cs:-\w,-1.22) -- node[below]{$\pm 1/k_s$} (axis cs:\w,-1.22);
+
+					% Ideal law -sign(omega) with its jump, and the tanh ramp
+					\addplot[gray, thick, dashed, domain=-0.5:0] {1};
+					\addlegendentry{$-\operatorname{sign}(\omega)$ (Coulomb ideal)}
+					\addplot[blue!70!black, very thick, domain=-0.5:0.5, samples=200] {-tanh(\ks*x)};
+					\addlegendentry{$-\tanh(k_s\,\omega)$, $k_s=10$ s/rad}
+					\addplot[gray, thick, dashed, domain=0:0.5, forget plot] {-1};
+
+					% Linear (viscous) regime: tangent -k_s*omega near 0
+					\addplot[red!70!black, thin, domain=-0.12:0.12, forget plot] {-\ks*x};
+
+					\draw[gray, dashed] (axis cs:0,1) -- (axis cs:0,-1);
+					\fill[white, draw=gray, thick] (axis cs:0,1) circle (2pt);
+					\fill[white, draw=gray, thick] (axis cs:0,-1) circle (2pt);
+					\fill[gray] (axis cs:0,0) circle (2pt);
+					\node[anchor=south west, inner sep=2pt] at (axis cs:0.01,1) {$u\,\tau_\text{max}$};
+					\node[anchor=south east, inner sep=2pt] at (axis cs:-0.01,-1) {$-u\,\tau_\text{max}$};
+
+					% Regime labels
+					\node[red!70!black, anchor=west, align=left] at (axis cs:0.11,0.6) {régimen lineal\\(viscoso)};
+					\node[blue!70!black, anchor=south] at (axis cs:0.33,-0.95) {régimen de Coulomb};
+					\node[blue!70!black, anchor=north] at (axis cs:-0.33,0.95) {régimen de Coulomb};
+				\end{axis}
+			\end{tikzpicture}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{RollResistance}
+	\begin{columns}[c]
+		\begin{column}{0.42\textwidth}
+			Elementos que ayudan a la resistencia del balanceo de la carrocería.\\
+			\pause
+			Se crea un único modelo \textit{AntiRollBar} que representa una barra estabilizadora en un eje.\\
+			\pause
+			La fuerza aplicada es la siguiente:
+			\begin{equation}
+				f = c_\text{arb} \cdot \frac{d_\text{izq} - d_\text{der}}{2}
+				\label{eq:arb}
+			\end{equation}
+		\end{column}
+		
+		\begin{column}{0.56\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=\linewidth]{AntiRollBar.png}
+				\caption{Diagrama del modelo AntiRollBar en OpenModelica.}
+			\end{figure}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Tire}
+	Modela los neumáticos como cuerpos rígidos con una masa \textit{m}.
+	\pause
+	\begin{itemize}
+		\item \textbf{DrivingTire}: Rueda motriz
+		\item \textbf{Tire}: Rueda no traccionada
+	\end{itemize}
+	\pause
+	\begin{figure}
+		\centering
+		\begin{minipage}[b]{0.48\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{DrivingTire.png}
+			\caption{Diagrama de DrivingTire.}
+		\end{minipage}\hfill
+		\begin{minipage}[b]{0.48\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{Tire_diag.png}
+			\caption{Diagrama de Tire.}
+		\end{minipage}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{TireVisualizer}
+	\begin{figure}
+		\centering
+		\includegraphics[width=\textwidth, height=0.64\textheight, keepaspectratio]{tire.png}
+		\caption{Rueda en el visualizador de OpenModelica, generada por \textit{TireVisualizer} (ejemplo \textit{CivicEKExample}, suspensión Double Wishbone).}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{Differentials}
+	Modela el componente que transmite el par de la transmisión a las ruedas.\\
+	\pause
+	\begin{itemize}
+		\item Toma una brida de entrada y expone otras dos, una para cada rueda.
+	\end{itemize}
+	\pause
+	Se definen tres variantes:
+	\pause
+	\begin{itemize}
+		\item \textit{SpoolDifferential}
+		\item \textit{OpenDifferential}
+		\item \textit{LimitedSlipDifferential}
+	\end{itemize}
+\end{frame}
+\begin{frame}{OpenDifferential}
+	Ambas ruedas reciben el mismo par.
+	\begin{equation*}
+		\varphi_\text{ped} = \frac{\varphi_\text{izq} + \varphi_\text{der}}{2}
+		\qquad
+		\tau_\text{izq} = \tau_\text{der} = -\frac{\tau_\text{ped}}{2}
+	\end{equation*}
+	Si una rueda pierde tracción por estar en una superficie menos abrasiva:
+	\begin{equation}
+		\tau_\text{izq} = \tau_\text{der} \approx 0
+		\qquad
+		\omega_\text{izq} \approx 0
+		\qquad
+		\omega_\text{der} \approx 2\,\omega_\text{ped}
+		\label{eq:mu-split}
+	\end{equation}
+\end{frame}
+
+\begin{frame}{Figura de ejemplo}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\textwidth]{CivicEKCar.png}
+		\caption{Figura tomada de la tesina.}
+	\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Código de ejemplo}
+\begin{lstlisting}
+model Example
+  parameter Real m = 1 "Masa";
+  Real x(start = 0), v(start = 1);
+equation
+  der(x) = v;
+  m * der(v) = -x;
+end Example;
+\end{lstlisting}
+\end{frame}
+
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones}
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			Columna izquierda.
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			Columna derecha.
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+	\centering
+	\vfill
+	{\usebeamercolor[fg]{structure}\Huge ¡Gracias!\par}
+	\vspace{1em}
+	{\large ¿Preguntas?\par}
+	\vfill
+\end{frame}
+
+\end{document}
