@@ -211,36 +211,39 @@
 
 \begin{frame}{Motivación}
 	El prototipado digital de vehículos ha adquirido una importancia fundamental:
+	\pause
 	\begin{itemize}
 	\item Aumento en los costos de desarrollo y fabricación
+	\pause
 	\item Creciente complejidad de los sistemas vehiculares
 	\end{itemize}
-\end{frame}
-
-\begin{frame}{Motivación}
+	\pause
 	Por esto se está migrando al uso de simulaciones avanzadas.\\
 	Permiten evaluar diferentes enfoques de diseño en las
 	etapas tempranas de construcción.
 	\begin{itemize}
+		\pause
 		\item Reduce los costos
+		\pause
 		\item Facilita la detección de errores
+		\pause
 		\item Permite analizar cómo se comporta dinámicamente el sistema en su conjunto
 	\end{itemize}
 	\pause
 	Estas simulaciones se suelen utilizar en entornos \textit{Driver-in-the-loop}:
 	\begin{itemize}
+		\pause
 		\item Disponibilizan un entorno virtual fiel a la realidad
-		\item Reduce costos y riesgos
 	\end{itemize}
-	\pause
-	Se necesita que la herramienta sea modular y flexible, para poder:
-	\begin{itemize}
-		\item Escalar la complejidad
-		\pause
-		\item Agregar y complejizar modelos
-		\pause
-		\item Intercambiar componentes de hardware manteniendo compatibilidad con el sistema
-	\end{itemize}
+	%Se necesita que la herramienta sea modular y flexible, para poder:
+	%\begin{itemize}
+	%	\pause
+	%	\item Escalar la complejidad
+	%	\pause
+	%	\item Agregar y complejizar modelos
+	%	\pause
+	%	\item Intercambiar componentes de hardware manteniendo compatibilidad con el sistema
+	%\end{itemize}
 	
 \end{frame}
 
@@ -272,6 +275,7 @@
 		\pause
 		\item Arquitectura modular
 	\end{itemize}
+	\pause
 
 	Se va a concentrar el desarrollo:
 	\begin{itemize}
@@ -280,21 +284,21 @@
 		\item Simulación de la cinemática de la suspensión
 		\pause
 	\end{itemize}
-	Sin embargo:
-	\begin{itemize}
-		\item Modelica permite escalar el modelado
-		\pause
-		\item Las tres partes del sistema son intercambiables
-	\end{itemize}
+	%Sin embargo:
+	%\begin{itemize}
+	%	\item Modelica permite escalar el modelado
+	%	\pause
+	%	\item Las tres partes del sistema son intercambiables
+	%\end{itemize}
 \end{frame}
 
 \begin{frame}{Modelado y simulación}
 	\textbf{Modelado}
+	\pause
 	\begin{itemize}
 		\item Extracción de conocimiento de un sistema físico
 		\pause
 		\item Organización de este conocimiento de forma adecuada
-		\pause
 	\end{itemize}
 	\pause
 	\textbf{Simulación}
@@ -375,8 +379,11 @@
 
 
 \begin{frame}{Modelica}
+	
 	\begin{columns}[c]
 		\begin{column}{0.44\textwidth}
+			\textbf{Modelica}
+			\pause
 			\begin{itemize}
 				\item Lenguaje de modelado orientado a objetos
 				\pause
@@ -385,6 +392,7 @@
 				\item Estrictamente un lenguaje de modelado
 			\end{itemize}
 		\end{column}
+		\pause
 		\begin{column}{0.54\textwidth}
 			\begin{figure}
 				\centering
@@ -418,6 +426,8 @@ end Example;
 \begin{frame}{Librería MultiBody}
 	\begin{columns}[c]
 		\begin{column}{0.44\textwidth}
+			\textbf{MultiBody}\\
+			\pause
 			Librería perteneciente a la \textit{Modelica Standard Library}
 
 			\pause
@@ -455,7 +465,7 @@ end Example;
 	Herramienta encargada de presentar el entorno al conductor.
 	\pause
 	\begin{itemize}
-		\item Debe poder recibir procesar y renderizar los datos del vehículo
+		\item Debe poder recibir, procesar y renderizar los datos del vehículo
 		\pause
 		\item Requiere baja latencia y buena fidelidad para convencer al conductor
 		\pause
