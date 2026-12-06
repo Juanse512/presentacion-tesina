@@ -534,21 +534,29 @@ end Example;
 	
 \end{frame}
 \begin{frame}{Terrains}
+	\textbf{Terrains}\\
 	Paquete que gestiona la geometría del terreno.\\
+	\pause
 	\vspace{0.8em}
 	\textbf{TerrainMap}:
 	\begin{itemize}
+		\pause
 		\item Expone la función \textit{getZ(x,y)} que devuelve la coordenada Z de la superficie
+		\pause
 		\item Puede ser reemplazada por cualquier implementación siempre que respete ese contrato
 	\end{itemize}
+	\pause
 	\textbf{TerrainVisualizer}:
+	\pause
 	\begin{itemize}
 		\item Encargado de renderizar el entorno en el visualizador de Modelica
+		\pause
 		\item Limitado por el compilador de OpenModelica, solo grafica planos
 	\end{itemize}
 \end{frame}
 
 \begin{frame}{Floor}
+	\textbf{Floor}
 	\begin{columns}[b]
 		\begin{column}{0.45\textwidth}
 			\begin{figure}
@@ -567,7 +575,9 @@ end Example;
 	\end{columns}
 \end{frame}
 \begin{frame}{GroundSpring}
+	\textbf{GroundSpring}\\
 	Fórmula de fuerza normal vertical aplicada sobre el neumático:
+	\pause
 	\begin{equation*}
 		F_y = \max\!\left(0,\; c \cdot \bigl[\,h(x, z) + R_\text{wheel} - y\,\bigr] - d \cdot \dot{y}\right)
 	\end{equation*}
@@ -575,7 +585,9 @@ end Example;
 \end{frame}
 
 \begin{frame}{GroundFriction}
+	\textbf{GroundFriction}\\
 	Fórmula de demanda de fuerza de fricción longitudinal y lateral:
+	\pause
 	\begin{equation*}
 		\mathbf{F}_\text{dem} = f_\text{ramp} \Bigl[ -\mu_\text{long}\,\bigl(v_\text{long} - \omega_z\, R_\text{wheel}\bigr)\, \hat{\mathbf{e}}_\text{heading} \;-\; \mu_\text{lat}\, v_\text{lat}\, \hat{\mathbf{e}}_\text{axle} \Bigr]
 	\end{equation*}
@@ -668,12 +680,15 @@ end Example;
 \end{frame}
 
 \begin{frame}{AeroDrag}
+	\textbf{AeroDrag}
 	\begin{columns}[c]
 		\begin{column}{0.45\textwidth}
+			\pause
 			Aplica una fuerza de arrastre sobre el chasis.
 			\begin{equation}
 				\mathbf{F}_\text{drag} = -\tfrac{1}{2}\, \rho\, C_d\, A\, \lVert \mathbf{v} \rVert\, \mathbf{v}
 			\end{equation}
+			\pause
 			\begin{itemize}
 				\item No se modela el \textit{downforce} ni el desplazamiento del centro de presión
 			\end{itemize}
@@ -711,7 +726,7 @@ end Example;
  % Interfaces
 
 \begin{frame}{Chassis}
-	
+	\textbf{Chassis}\\
 	Define la estructura del chasis del vehículo:
 	\pause
 	\begin{itemize}
@@ -725,7 +740,7 @@ end Example;
 	\pause
 	\begin{itemize}
 		\item Paralelepípedo que calcula automáticamente sus inercias a partir de sus dimensiones y densidad
-		\item El centro de masa está en el mismo lugar que el marco definido
+		\item El centro de masa está en el mismo lugar que el marco
 		\item Abstracción que se determinó suficiente para el alcance de esta tesina
 	\end{itemize}
 	
@@ -740,6 +755,7 @@ end Example;
 \end{frame}
 
 \begin{frame}{Steering}
+	\textbf{Steering}\\
 	Abstrae la conversión del comando de volante al ángulo de giro de las ruedas.\\
 	La implementación \textit{MockSteering} aplica un mapeo lineal entre ambos:\\
 	\begin{equation*}
@@ -748,6 +764,7 @@ end Example;
 \end{frame}
 
 \begin{frame}{Transmission}
+	\textbf{Transmission} \\
 	Abstrae la generación del par motor hacia el diferencial a partir del comando de acelerador.
 	\pause
 	\begin{itemize}
@@ -792,7 +809,7 @@ end Example;
 			\end{equation*}
 				\item Fórmula aplicada:
 				\begin{equation*}
-					\tau_\text{ideal} = -u \cdot \tau_\text{max} \cdot \text{sign}(\omega)
+					\tau_\text{freno} = -u \cdot \tau_\text{max} \cdot \tanh\!\left(k_s \cdot \omega\right)
 				\end{equation*}
 			\end{itemize}
 		\end{column}
@@ -856,6 +873,7 @@ end Example;
 \begin{frame}{RollResistance}
 	\begin{columns}[c]
 		\begin{column}{0.42\textwidth}
+			\textbf{RollResistance}\\
 			Elementos que ayudan a la resistencia del balanceo de la carrocería.\\
 			\pause
 			Se crea un único modelo \textit{AntiRollBar} que representa una barra estabilizadora en un eje.\\
@@ -878,6 +896,7 @@ end Example;
 \end{frame}
 
 \begin{frame}{Tire}
+	\textbf{Tire}\\
 	Modela los neumáticos como cuerpos rígidos con una masa \textit{m}.
 	\pause
 	\begin{itemize}
@@ -909,6 +928,7 @@ end Example;
 \end{frame}
 
 \begin{frame}{Differentials}
+	\textbf{Differentials}\\
 	Modela el componente que transmite el par de la transmisión a las ruedas.\\
 	\pause
 	\begin{itemize}
@@ -924,12 +944,15 @@ end Example;
 	\end{itemize}
 \end{frame}
 \begin{frame}{OpenDifferential}
+	\textbf{OpenDifferential}\\
 	Ambas ruedas reciben el mismo par.
+	\pause
 	\begin{equation*}
 		\varphi_\text{ped} = \frac{\varphi_\text{izq} + \varphi_\text{der}}{2}
 		\qquad
 		\tau_\text{izq} = \tau_\text{der} = -\frac{\tau_\text{ped}}{2}
 	\end{equation*}
+	\pause
 	Si una rueda pierde tracción por estar en una superficie menos abrasiva:
 	\begin{equation}
 		\tau_\text{izq} = \tau_\text{der} \approx 0
@@ -942,6 +965,7 @@ end Example;
 \end{frame}
 
 \begin{frame}{LimitedSlipDifferential}
+	\textbf{LimitedSlipDifferential}\\
 	Agrega un dispositivo de fricción que transfiere el par a la rueda más lenta:
 	\pause
 	\begin{equation*}
@@ -965,6 +989,7 @@ end Example;
 \end{frame}
 
 \begin{frame}{Suspensions}
+\textbf{Suspensions} \\
 Modelos que contienen las diferentes geometrías de suspensión.\\
 Se implementaron tres geometrías:
 \pause
@@ -997,14 +1022,9 @@ Se implementaron tres geometrías:
 	\includegraphics[width=\textwidth, height=0.87\textheight, keepaspectratio]{DoubleWishbone_diag.png}
 \end{frame}
 
-\begin{frame}{McPherson}
-	\centering
-	\includegraphics[width=\textwidth, height=0.87\textheight, keepaspectratio]{McPherson.png}
-\end{frame}
+
 
 \begin{frame}{MultiLink}
-	
-	
 	\centering
 	\includegraphics[width=\textwidth, height=0.70\textheight, keepaspectratio]{Multilink_diag.png}
 	\begin{itemize}
@@ -1014,13 +1034,21 @@ Se implementaron tres geometrías:
 	\end{itemize}
 \end{frame}
 
+\begin{frame}{McPherson}
+	\centering
+	\includegraphics[width=\textwidth, height=0.87\textheight, keepaspectratio]{McPherson.png}
+\end{frame}
 
 \begin{frame}[fragile]{Topes de suspensión}
 	Los topes de suspensión se simulan de la misma manera en todas las geometrías:
+	\pause
 	\begin{itemize}
 		\item Dos \verb|ElastoGap| conectados a las bridas de \verb|LineForceWithMass| montado sobre el amortiguador
+		\pause
 		\item Uno limita la compresión y otro la extensión
+		\pause
 		\item \verb|ElastoGap| funciona como un resorte-amortiguador solo cuando hay contacto 
+		\pause
 		\item \verb|LineForceWithMass| funciona como puente entre el dominio unidimensional y el tridimensional
 	\end{itemize}
 \end{frame}
@@ -1278,6 +1306,8 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 	\begin{itemize}
 		\item \verb|CVODE| es a su vez más rápido y más estable
 		\pause
+		\item $10^{-06}$ es un buen punto medio para la tolerancia
+		\pause
 		\item La principal limitación de los modelos es su robustez
 		\pause
 		\item La dificultad numérica
@@ -1505,6 +1535,7 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 	\pause
 	\begin{itemize}
 		\item Se utiliza \verb|CVODE| con una tolerancia de $10^{-6}$ y a una frecuencia de $100$ hz
+		\pause
 		\item La medición de interés es la \textbf{latencia entrada$\rightarrow$pose} 
 		\pause
 		\item Se omite la latencia de adquisición del periférico y del renderizado en Unity
@@ -1536,10 +1567,7 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 \end{frame}
 
 % The movie path is relative to main.pdf (not \graphicspath); the box size comes from the poster
-\begin{frame}{Demostración}
-	\centering
-	\movie[poster, showcontrols]{\includegraphics[height=0.75\textheight]{video_frame.png}}{img/demo.mp4}
-\end{frame}
+
 
 \section{Conclusiones y trabajo futuro}
 
@@ -1567,8 +1595,8 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 		\pause
 		\item Terreno con propiedades de superficie
 		\pause
-		\item Modelo de neumático más realista
-		\pause
+		%\item Modelo de neumático más realista
+		%\pause
 		\item Solucionar la distribución longitudinal de masa
 		\pause
 		\item Retorno de fuerza al dispositivo de entrada
@@ -1582,6 +1610,11 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 	\end{itemize}
 \end{frame}
 
+\begin{frame}{Demostración}
+	\centering
+	\movie[poster, showcontrols]{\includegraphics[height=0.75\textheight]{video_frame.png}}{img/demo.mp4}
+\end{frame}
+
 \begin{frame}[plain]
 	\centering
 	\vfill
@@ -1589,6 +1622,43 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 	\vspace{1em}
 	{\large ¿Preguntas?\par}
 	\vfill
+\end{frame}
+
+% ---------------- Extra slides (after the closing slide) ----------------
+% Thesis section 3.4.4, "Funcionamiento de la aplicación de control"
+\begin{frame}{Extra: Funcionamiento de la aplicación de control}
+	\small
+	\begin{columns}[T]
+		\begin{column}{0.48\textwidth}
+			\textbf{Inicialización}
+			\begin{enumerate}
+				\item Recibe el FMU exportado, el tamaño de paso y los puertos de entrada/salida
+				\item Crea un \texttt{FMU2Model} y verifica que entradas y salidas respeten la interfaz
+				\item Lanza dos hilos concurrentes:
+				\begin{itemize}
+					\item Recepción: solo vale el último comando
+					\item Envío: sin acuse de recibo del visualizador
+				\end{itemize}
+				\item Inicializa el \texttt{FMU2Model} con $t_0 = 0$
+				\item Crea un \texttt{CVodeSolver} enlazado a las funciones \textit{get}/\textit{set} del FMU
+			\end{enumerate}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\textbf{Bucle de simulación} {\footnotesize (paso de $10$ ms)}
+			\begin{enumerate}
+				\setcounter{enumi}{5}
+				\item En cada paso:
+				\begin{itemize}
+					\item Escribe el último comando con \texttt{setReal}
+					\item Avanza un paso con \texttt{CVodeSolver.step}
+					\item Si hay eventos: modo \textit{event} del FMU y reinicio del solver
+					\item Lee las poses con \texttt{getReal} y convierte la orientación a cuaternión
+					\item Envía las poses y espera al próximo instante
+				\end{itemize}
+				\item Al finalizar: cierra los hilos y termina la instancia del FMU
+			\end{enumerate}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \end{document}
