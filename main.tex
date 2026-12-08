@@ -109,7 +109,6 @@
 				{\scshape\small \degree\\[0.2\baselineskip] \career\par}
 				\vspace*{0.8\baselineskip}
 				{\large Autor: \insertauthor\par}
-				{\small Legajo: \legajo\par}
 				\vspace*{0.6\baselineskip}
 				{\large Director: \director\par}
 				\vspace*{0.8\baselineskip}
@@ -203,9 +202,9 @@
 	\end{frame}
 }
 
-\begin{frame}{Contenido}
-	\tableofcontents
-\end{frame}
+%\begin{frame}{Contenido}
+%	\tableofcontents
+%\end{frame}
 
 \section{Introducción}
 
@@ -313,67 +312,50 @@
 	\pause
 	\begin{itemize}
 		\item Indispensable cuando las decisiones del operador no pueden ser replicados mediante algoritmos deterministas
-		\pause
-		\item El nivel de fidelidad y de inmersión de estos sistemas puede contribuir a transferencia de habilidades al mundo real
-		\pause
-		\item Es la única forma de poder evaluar errores y reacciones humanas ante situaciones críticas o límites.
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{Simulación de sistemas continuos}
+% Merged "Simulación de sistemas continuos" + "Solvers": each model form
+% next to the solver that works on it
+\begin{frame}{Simulación de sistemas continuos y solvers}
 	\begin{itemize}
-		\item Variables del sistema evolucionan de forma ininterrumpida en el tiempo
-		\pause
-		\item Se define a través de ODE y DAE que definen el comportamiento del modelo
-		\pause
+		\item Las variables del vehículo evolucionan de forma ininterrumpida
+		\item Se involucran dinámicas de alta y baja frecuencia
 	\end{itemize}
-	
-	Se utiliza este enfoque por la naturaleza de un vehículo:
-		\begin{itemize}
-		\item Se involucran eventos de alta y baja frecuencia
-		\pause
-		\item Es fundamental que el estado vehículo se defina para cualquier instante $t$
-	\end{itemize}
-	\pause
-	
-	\textbf{ODE}
-	\begin{equation}
-		\dot{\mathbf{x}}(t) = \mathbf{f}\bigl(\mathbf{x}(t), \mathbf{u}(t), t\bigr), \qquad \mathbf{x}(t_0) = \mathbf{x}_0
-		\label{eq:state_space}
-	\end{equation}
-	
-	\pause
-	\textbf{DAE}
-	\begin{equation}
-		\mathbf{f}\bigl(\mathbf{x}, \dot{\mathbf{x}}, \mathbf{u}, t\bigr) = \mathbf{0}
-		\label{eq:implicit_dae}
-	\end{equation}
-	
-\end{frame}
-
-
-\begin{frame}{Solvers}
-	Métodos de integración numérica para resolver DAEs
-	\begin{itemize}
-		\item DASSL
-		
-		\begin{itemize}
-			\pause
-			\item Solver por defecto de OpenModelica
-			\pause
-			\item Trabaja directamente sobre la forma implícita $F(t,y,\dot{y})=0$
-		\end{itemize}
-		
-		\pause
-		\item CVODE
-		\begin{itemize}
-			\pause
-			\item Trabaja sobre la forma explícita $f(t,y)=\dot{y}$
-			\pause
-			\item Se reduce el sistema a índice 1 o forma ODE
-		\end{itemize}
-	\end{itemize}
-
+	\vspace{0.6em}
+	% Reveal order: ODE (2) -> DAE (3) -> DASSL (4) -> CVODE (5)
+	\begin{columns}[T]
+		\begin{column}{0.48\textwidth}
+			\uncover<3->{%
+				\textbf{DAE} (forma implícita)
+				\begin{equation*}
+					\mathbf{f}\bigl(\mathbf{x}, \dot{\mathbf{x}}, \mathbf{u}, t\bigr) = \mathbf{0}
+				\end{equation*}
+			}
+			\uncover<4->{%
+				\textbf{DASSL}
+				\begin{itemize}
+					\item Solver por defecto de OpenModelica
+					\item Trabaja directamente sobre la forma implícita
+				\end{itemize}
+			}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\uncover<2->{%
+				\textbf{ODE} (forma explícita)
+				\begin{equation*}
+					\dot{\mathbf{x}}(t) = \mathbf{f}\bigl(\mathbf{x}(t), \mathbf{u}(t), t\bigr), \qquad \mathbf{x}(t_0) = \mathbf{x}_0
+				\end{equation*}
+			}
+			\uncover<5->{%
+				\textbf{CVODE}
+				\begin{itemize}
+					\item Requiere reducir el sistema a índice 1 o forma ODE
+					\item Trabaja sobre la forma explícita
+				\end{itemize}
+			}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 
@@ -404,23 +386,23 @@
 \end{frame}
 
 
-\begin{frame}[fragile]{Modelica}
+%\begin{frame}[fragile]{Modelica}
 	
-\begin{lstlisting}
-model Example
-Modelica.Mechanics.Translational.Components.Mass mass(m = 1);
-Modelica.Mechanics.Translational.Components.Fixed fixed;
-Modelica.Mechanics.Translational.Components.Damper damper(d = 5);
-Modelica.Mechanics.Translational.Components.Spring spring(s_rel(start = 0), c = 10, s_rel0 = 2);
-equation
-connect(mass.flange_b, damper.flange_a);
-connect(damper.flange_b, fixed.flange;
-connect(spring.flange_a, mass.flange_b);
-connect(spring.flange_b, fixed.flange);
-end Example;
-\end{lstlisting}
+%\begin{lstlisting}
+%model Example
+%Modelica.Mechanics.Translational.Components.Mass mass(m = 1);
+%Modelica.Mechanics.Translational.Components.Fixed fixed;
+%Modelica.Mechanics.Translational.Components.Damper damper(d = 5);
+%Modelica.Mechanics.Translational.Components.Spring spring(s_rel(start = 0), c = 10, s_rel0 = 2);
+%equation
+%connect(mass.flange_b, damper.flange_a);
+%connect(damper.flange_b, fixed.flange;
+%connect(spring.flange_a, mass.flange_b);
+%connect(spring.flange_b, fixed.flange);
+%end Example;
+%\end{lstlisting}
 	
-\end{frame}
+%\end{frame}
 
 
 \begin{frame}{Librería MultiBody}
@@ -468,8 +450,6 @@ end Example;
 		\item Debe poder recibir, procesar y renderizar los datos del vehículo
 		\pause
 		\item Requiere baja latencia y buena fidelidad para convencer al conductor
-		\pause
-		\item Necesita ser lo suficientemente genérico para poder ser modificado fácilmente
 	\end{itemize}
 	\pause
     \textbf{Unity}\\
@@ -499,20 +479,7 @@ end Example;
 
 \section{Desarrollo}
 
-\begin{frame}{Estructura del trabajo}
-	\begin{columns}[T]
-		\begin{column}{0.45\textwidth}
-			\begin{block}{Entorno}
-				Interfaz para el hardware, entorno visual para el conductor
-			\end{block}
-		\end{column}
-		\begin{column}{0.45\textwidth}
-			\begin{block}{Físicas}
-				Modelo realizado en Modelica, comprende las físicas del entorno y del vehículo
-			\end{block}
-		\end{column}
-	\end{columns}
-\end{frame}
+
 
 \dividerframe{Físicas}
 
@@ -545,14 +512,7 @@ end Example;
 		\pause
 		\item Puede ser reemplazada por cualquier implementación siempre que respete ese contrato
 	\end{itemize}
-	\pause
-	\textbf{TerrainVisualizer}:
-	\pause
-	\begin{itemize}
-		\item Encargado de renderizar el entorno en el visualizador de Modelica
-		\pause
-		\item Limitado por el compilador de OpenModelica, solo grafica planos
-	\end{itemize}
+	
 \end{frame}
 
 \begin{frame}{Floor}
@@ -602,8 +562,6 @@ end Example;
 		\end{cases}
 	\end{equation*}
 	\vspace{0.8em}
-	\pause
-	Si la demanda supera el límite, se satura conservando su dirección: avance y giro comparten el agarre disponible.
 \end{frame}
 
 \begin{frame}{GroundFriction}
@@ -617,6 +575,11 @@ end Example;
 			Fórmula aplicada para evitar discontinuidades:
 			\begin{equation*}
 				\mathbf{F}_\text{rr} = -C_\text{rr}\, N \, \tanh\!\left(\frac{v_\text{long}}{v_\text{rr}}\right) \hat{\mathbf{e}}_\text{heading}
+			\end{equation*}
+			\pause
+			Fuerza total de contacto:
+			\begin{equation*}
+				\mathbf{F}_\text{contact} = \mathbf{F}_\text{friction} + \mathbf{F}_\text{rr}
 			\end{equation*}
 		\end{column}
 		\pause
@@ -668,16 +631,16 @@ end Example;
 		\end{column}
 	\end{columns}
 \end{frame}
-\begin{frame}{GroundFriction}
-	Fuerza total de contacto:
-	\begin{equation*}
-		\mathbf{F}_\text{contact} = \mathbf{F}_\text{friction} + \mathbf{F}_\text{rr}
-	\end{equation*}
-	Torque aplicado a nivel de parche de rueda:
-	\begin{equation*}
-		\boldsymbol{\tau} = \{0,\, -R_\text{wheel},\, 0\} \times \mathbf{F}_\text{contact}
-	\end{equation*}
-\end{frame}
+%\begin{frame}{GroundFriction}
+%	Fuerza total de contacto:
+%	\begin{equation*}
+%		\mathbf{F}_\text{contact} = \mathbf{F}_\text{friction} + \mathbf{F}_\text{rr}
+%	\end{equation*}
+%	Torque aplicado a nivel de parche de rueda:
+%	\begin{equation*}
+%		\boldsymbol{\tau} = \{0,\, -R_\text{wheel},\, 0\} \times \mathbf{F}_\text{contact}
+%	\end{equation*}
+%\end{frame}
 
 \begin{frame}{AeroDrag}
 	\textbf{AeroDrag}
@@ -685,9 +648,9 @@ end Example;
 		\begin{column}{0.45\textwidth}
 			\pause
 			Aplica una fuerza de arrastre sobre el chasis.
-			\begin{equation}
+			\begin{equation*}
 				\mathbf{F}_\text{drag} = -\tfrac{1}{2}\, \rho\, C_d\, A\, \lVert \mathbf{v} \rVert\, \mathbf{v}
-			\end{equation}
+			\end{equation*}
 			\pause
 			\begin{itemize}
 				\item No se modela el \textit{downforce} ni el desplazamiento del centro de presión
@@ -726,32 +689,34 @@ end Example;
  % Interfaces
 
 \begin{frame}{Chassis}
-	\textbf{Chassis}\\
-	Define la estructura del chasis del vehículo:
-	\pause
-	\begin{itemize}
-		\item Toma la masa como parámetro
-		\item Tiene único conector que actúa como marco de referencia del centro del chasis
-	\end{itemize}
-	\pause
-	\textbf{RectangularChassis} \\
-	
-	Extiende la interfaz \textit{Chassis} e instancia un \textit{BodyBox}:
-	\pause
-	\begin{itemize}
-		\item Paralelepípedo que calcula automáticamente sus inercias a partir de sus dimensiones y densidad
-		\item El centro de masa está en el mismo lugar que el marco
-		\item Abstracción que se determinó suficiente para el alcance de esta tesina
-	\end{itemize}
-	
-\end{frame}
+	\begin{columns}[c]
+		\begin{column}{0.52\textwidth}
+			\textbf{Chassis}\\
+			Define la estructura del chasis del vehículo:
+			\pause
+			\begin{itemize}
+				\item Toma la masa como parámetro
+				\item Tiene único conector que actúa como marco de referencia del centro del chasis
+			\end{itemize}
+			\pause
+			\textbf{RectangularChassis} \\
 
-\begin{frame}{RectangularChasis}
-	\begin{align*}
-		I_{xx} &= \frac{m}{12}\,(h^2 + w^2) \quad \text{(inercia de balanceo, \textit{roll})} \\
-		I_{yy} &= \frac{m}{12}\,(l^2 + w^2) \quad \text{(inercia de guiñada, \textit{yaw})} \\
-		I_{zz} &= \frac{m}{12}\,(l^2 + h^2) \quad \text{(inercia de cabeceo, \textit{pitch})}
-	\end{align*}
+			Extiende la interfaz \textit{Chassis} e instancia un \textit{BodyBox}:
+			\pause
+			\begin{itemize}
+				\item Paralelepípedo que calcula automáticamente sus inercias a partir de sus dimensiones y densidad
+				\item El centro de masa está en el mismo lugar que el marco
+			\end{itemize}
+		\end{column}
+		\pause
+		\begin{column}{0.46\textwidth}
+			\begin{align*}
+				I_{xx} &= \frac{m}{12}\,(h^2 + w^2) && \text{\small balanceo (\textit{roll})} \\[0.4em]
+				I_{yy} &= \frac{m}{12}\,(l^2 + w^2) && \text{\small guiñada (\textit{yaw})} \\[0.4em]
+				I_{zz} &= \frac{m}{12}\,(l^2 + h^2) && \text{\small cabeceo (\textit{pitch})}
+			\end{align*}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}{Steering}
@@ -777,27 +742,21 @@ end Example;
 	Para simplificar el modelado, se implementó un modelo de prueba simple, que actúa como un motor/transmisión de una marcha. \\
 	Convierte el comando de pedal en par con una relación directa:
 	\pause
-	\begin{equation}
+	\begin{equation*}
 		\tau_\text{motor} = k_\tau \cdot u_\text{pedal}
-	\end{equation}
+	\end{equation*}
 	\begin{itemize}
 		\item No tiene retroalimentación de velocidad.
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{Brake}
-	Modela el comportamiento del disco de freno.\\
-	\textbf{DiscBrake}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.5\textwidth]{DiscBrake.png}
-		\caption{Figura tomada de la tesina.}
-	\end{figure}
-\end{frame}
 
 \begin{frame}{Brake}
 	\begin{columns}[c]
 		\begin{column}{0.4\textwidth}
+			\textbf{DiscBrake}\\
+			Modela el comportamiento del disco de freno.\\
+			\pause
 			El par de frenado resultante sigue el modelo de fricción de Coulomb
 			\pause
 
@@ -879,17 +838,16 @@ end Example;
 			Se crea un único modelo \textit{AntiRollBar} que representa una barra estabilizadora en un eje.\\
 			\pause
 			La fuerza aplicada es la siguiente:
-			\begin{equation}
+			\begin{equation*}
 				f = c_\text{arb} \cdot \frac{d_\text{izq} - d_\text{der}}{2}
 				\label{eq:arb}
-			\end{equation}
+			\end{equation*}
 		\end{column}
 		
 		\begin{column}{0.56\textwidth}
 			\begin{figure}
 				\centering
 				\includegraphics[width=\linewidth]{AntiRollBar.png}
-				\caption{Diagrama del modelo AntiRollBar en OpenModelica.}
 			\end{figure}
 		\end{column}
 	\end{columns}
@@ -916,14 +874,6 @@ end Example;
 			\includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{Tire_diag.png}
 			\caption{Diagrama de Tire.}
 		\end{minipage}
-	\end{figure}
-\end{frame}
-
-\begin{frame}{TireVisualizer}
-	\begin{figure}
-		\centering
-		\includegraphics[width=\textwidth, height=0.64\textheight, keepaspectratio]{tire.png}
-		\caption{Rueda en el visualizador de OpenModelica, generada por \textit{TireVisualizer} (ejemplo \textit{CivicEKExample}, suspensión Double Wishbone).}
 	\end{figure}
 \end{frame}
 
@@ -954,14 +904,14 @@ end Example;
 	\end{equation*}
 	\pause
 	Si una rueda pierde tracción por estar en una superficie menos abrasiva:
-	\begin{equation}
+	\begin{equation*}
 		\tau_\text{izq} = \tau_\text{der} \approx 0
 		\qquad
 		\omega_\text{izq} \approx 0
 		\qquad
 		\omega_\text{der} \approx 2\,\omega_\text{ped}
 		\label{eq:mu-split}
-	\end{equation}
+	\end{equation*}
 \end{frame}
 
 \begin{frame}{LimitedSlipDifferential}
@@ -1017,26 +967,32 @@ Se implementaron tres geometrías:
 	\end{columns}
 \end{frame}
 
-\begin{frame}{DoubleWishbone}
-	\centering
-	\includegraphics[width=\textwidth, height=0.87\textheight, keepaspectratio]{DoubleWishbone_diag.png}
-\end{frame}
-
-
-
-\begin{frame}{MultiLink}
-	\centering
-	\includegraphics[width=\textwidth, height=0.70\textheight, keepaspectratio]{Multilink_diag.png}
-	\begin{itemize}
-		\item Simplificación, funciona como una semi-trailing arm
-		\item El eje del varillaje está inclinado
-		\item Maneja caída y convergencia
-	\end{itemize}
-\end{frame}
-
-\begin{frame}{McPherson}
-	\centering
-	\includegraphics[width=\textwidth, height=0.87\textheight, keepaspectratio]{McPherson.png}
+% Same slide as above, with each photo replaced by its OpenModelica diagram
+\begin{frame}{Suspensions}
+\textbf{Suspensions} \\
+Modelos que contienen las diferentes geometrías de suspensión.\\
+Se implementaron tres geometrías:
+	\vspace{0.5em}
+	\begin{columns}[b]
+		\begin{column}{0.31\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.5\textheight, keepaspectratio]{DoubleWishbone_diag.png}\par
+			\vspace{0.3em}
+			\small\texttt{DoubleWishbone}
+		\end{column}
+		\begin{column}{0.31\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.5\textheight, keepaspectratio]{McPherson.png}\par
+			\vspace{0.3em}
+			\small\texttt{McPherson}
+		\end{column}
+		\begin{column}{0.31\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.5\textheight, keepaspectratio]{Multilink_diag.png}\par
+			\vspace{0.3em}
+			\small\texttt{MultiLink/Semi-Trailing Arm}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Topes de suspensión}
@@ -1055,11 +1011,11 @@ Se implementaron tres geometrías:
 
 \libpackagesframe{3}
 
-\begin{frame}{FrameToRealOrientation/FrameToUDPOrientation}
-	Interfaz para transmitir la telemetría (posición + orientación) del modelo.
+\begin{frame}{FrameToUDPOrientation / UDPInput}
+	Interfaces para transmitir la telemetría (posición + orientación) del modelo y recibir los comandos del conductor.
 	\pause
 	\begin{columns}[c]
-		\begin{column}{0.4\textwidth}
+		\begin{column}{0.22\textwidth}
 			\begin{align*}
 				x_{\text{out}} &= r_{0,1} \\
 				y_{\text{out}} &= r_{0,2} \\
@@ -1070,22 +1026,20 @@ Se implementaron tres geometrías:
 			\end{align*}
 		\end{column}
 		\pause
-		\begin{column}{0.56\textwidth}
-			\begin{figure}
-				\centering
-				\includegraphics[width=\linewidth, height=0.62\textheight, keepaspectratio]{FrameToUDPOrientation.png}
-				\caption{Diagrama de bloques del modelo FrameToUDPOrientation generado en OpenModelica.}
-			\end{figure}
+		\begin{column}{0.38\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.55\textheight, keepaspectratio]{FrameToUDPOrientation.png}\par
+			\vspace{0.3em}
+			\small\texttt{FrameToUDPOrientation}
+		\end{column}
+		\pause
+		\begin{column}{0.36\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.55\textheight, keepaspectratio]{UDPInput.png}\par
+			\vspace{0.3em}
+			\small\texttt{UDPInput}
 		\end{column}
 	\end{columns}
-\end{frame}
-
-\begin{frame}{UDPInput}
-	\begin{figure}
-		\centering
-		\includegraphics[width=\textwidth, height=0.68\textheight, keepaspectratio]{UDPInput.png}
-		\caption{Diagrama de bloques del modelo UDPInput generado en OpenModelica.}
-	\end{figure}
 \end{frame}
 
 \dividerframe{Entorno}
@@ -1218,17 +1172,6 @@ Se implementaron tres geometrías:
 	\end{center}
 \end{frame}
 \begin{frame}[fragile]{Aplicación de control}
-Se crea una aplicación en Python que se encarga de controlar el lazo y hacer que la simulación avance.
-\pause
-\begin{itemize}
-	\item Se utiliza la librería \verb|FMPy| para cargar el FMU.
-	\pause
-	\item Se implementa con la interfaz \verb|FMU2Model|, que expone variables de entrada, el vector de estados, derivadas, eventos, etc.
-	\pause
-	\item El solver utilizado es \verb|CVodeSolver| de la librería \verb|SUNDIALS|
-\end{itemize}
-\pause
-\vfill
 \begin{figure}
 	\centering
 	% Same diagram as the thesis (fig:cosim), boxes moved closer to fit the slide
@@ -1240,12 +1183,23 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 		\node[box, fill=black!12, line width=1pt] (mas) at (5.2,0) {aplicación de control\\{\footnotesize FMU + integrador}};
 		\node[box, fill=black!5]  (uni) at (10.4,0) {Unity\\{\footnotesize visualizador}};
 		\draw[ar] (ffb) -- node[above, font=\scriptsize, align=center]
-			{UDP 12344\\$4\times$float32} (mas);
+		{UDP 12344\\$4\times$float32} (mas);
 		\draw[ar] (mas) -- node[above, font=\scriptsize, align=center]
-			{UDP 12345--12349\\$7\times$float32} (uni);
+		{UDP 12345--12349\\$7\times$float32} (uni);
 	\end{tikzpicture}
-	\caption{Arquitectura del lazo cerrado.}
 \end{figure}
+
+\pause
+\begin{itemize}
+	\item Se utiliza la librería \verb|FMPy| para cargar el FMU.
+	\pause
+	\item Se implementa con la interfaz \verb|FMU2Model|, que expone variables de entrada, el vector de estados, derivadas, eventos, etc.
+	\pause
+	\item El solver utilizado es \verb|CVodeSolver| de la librería \verb|SUNDIALS|
+\end{itemize}
+\pause
+\vfill
+
 \end{frame}
 %\begin{frame}{Figura de ejemplo}
 %	\begin{figure}
@@ -1302,69 +1256,27 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 		\includegraphics[width=\textwidth, height=0.72\textheight, keepaspectratio]{solvers_acuerdo.pdf}
 	\end{center}
 \end{frame}
-\begin{frame}[fragile]{Puntos a destacar}
-	\begin{itemize}
-		\item \verb|CVODE| es a su vez más rápido y más estable
-		\pause
-		\item $10^{-06}$ es un buen punto medio para la tolerancia
-		\pause
-		\item La principal limitación de los modelos es su robustez
-		\pause
-		\item La dificultad numérica
-		observada se atribuye a una no linealidad conmutativa y no al tamaño del sistema ni a la complejidad cinemática
-	\end{itemize}
-\end{frame}
-
 \subdividerframe{Fidelidad de la simulación}
 
 \begin{frame}{Frecuencia de la suspensión}
-	Se aplica una aceleración de $0.05$ m/s al chasis y se compara contra el sistema de segundo orden identificado.
 	\begin{center}
 		\includegraphics[width=\textwidth, height=0.72\textheight, keepaspectratio]{ajuste_segundo_orden.pdf}
 	\end{center}
-\end{frame}
-
-\begin{frame}{Frecuencia de la suspensión}
-	% Eq. 4.1, eq. 4.2 and the prediction from the caption of table 4.7
-	\begin{columns}[T]
-		\begin{column}{0.3\textwidth}
-			\centering
-			Sistema de segundo orden:
-			\begin{equation*}
-				\ddot{e} = -\frac{c}{m}\,\dot{e} \;-\; \frac{k}{m}\,e
-			\end{equation*}
-		\end{column}
-		\begin{column}{0.36\textwidth}
-			\centering
-			Frecuencia y amortiguamiento:
-			\begin{equation*}
-				f_n = \frac{1}{2\pi}\sqrt{\frac{k}{m}},
-				\qquad
-				\zeta = \frac{c/m}{2\sqrt{k/m}}
-			\end{equation*}
-		\end{column}
-		\begin{column}{0.3\textwidth}
-			\centering
-			Predicción:
-			\begin{equation*}
-				f_\text{pred} = \frac{1}{2\pi}\sqrt{\frac{k_\text{ef}}{m_\text{susp}}}
-			\end{equation*}
-		\end{column}
-	\end{columns}
-	\vspace{1em}
+	\pause
 	\begin{center}
 		\small
-		\begin{tabular}{lccccc}
+		\begin{tabular}{lccc}
 			\hline
-			Modelo & $f_n$ medida (Hz) & $\zeta$ & $R^2$ & Predicción (Hz) & Vehículo real (Hz) \\
+			Modelo & $f_n$ medida (Hz) & Predicción (Hz) & Vehículo real (Hz) \\
 			\hline
-			FF1600 & $2{,}44$ & $0{,}56$ & $0{,}969$ & $2{,}42$ & $1{,}5$--$2{,}0$ \\
-			E36    & $1{,}36$ & $0{,}44$ & $0{,}989$ & $1{,}24$ & $0{,}5$--$1{,}5$ \\
-			Civic  & $1{,}67$ & $0{,}61$ & $0{,}966$ & $1{,}16$ & $0{,}5$--$1{,}5$ \\
+			FF1600 & $2{,}44$ & $2{,}42$ & $1{,}5$--$2{,}0$ \\
+			E36    & $1{,}36$ & $1{,}24$ & $0{,}5$--$1{,}5$ \\
+			Civic  & $1{,}67$ & $1{,}16$ & $0{,}5$--$1{,}5$ \\
 			\hline
 		\end{tabular}
 	\end{center}
 \end{frame}
+
 
 \begin{frame}{Cargas estáticas por rueda}
 	\begin{table}[H]
@@ -1390,20 +1302,7 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 	\end{center}
 \end{frame}
 
-\begin{frame}{Distancia de frenado}
-\begin{table}[H]
-	\centering
-	\begin{tabular}{lccccc}
-		\hline
-		Modelo & $v_0$ (km/h) & Distancia (m) & $a$ media (m/s$^2$) & $a$ media (g) & $a$ pico (m/s$^2$) \\
-		\hline
-		FF1600 & $93$  & $32{,}5$ & $10{,}18$ & $1{,}04$ & $10{,}92$ \\
-		E36    & $116$ & $51{,}4$ & $10{,}06$ & $1{,}03$ & $10{,}54$ \\
-		Civic  & $119$ & $54{,}6$ & $10{,}09$ & $1{,}03$ & $10{,}65$ \\
-		\hline
-	\end{tabular}
-\end{table}
-\end{frame}
+
 \begin{frame}{Verificación cinemática de la suspensión}
 	Vistas desde adelante, las geometrías doble triángulo y McPherson son mecanismos planos de un solo grado de libertad.
 	\shorthandoff{<>}% babel-spanish activates < and >, which TikZ uses for arrows
@@ -1524,6 +1423,8 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 		\item La principal limitación es el reparto de cargas entre ejes
 		\pause
 		\item El otro punto a mejorar sería conseguir los puntos de anclaje exactos para cada modelo
+		\item La dificultad numérica
+		observada se atribuye a una no linealidad conmutativa y no al tamaño del sistema ni a la complejidad cinemática
 	\end{itemize}
 \end{frame}
 
@@ -1531,43 +1432,54 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 
 
 \begin{frame}[fragile]{Montaje}
-	Se ejecuta el sistema entero, se captura la información del hardware, se procesan las físicas y se muestra en el visualizador.
-	\pause
-	\begin{itemize}
-		\item Se utiliza \verb|CVODE| con una tolerancia de $10^{-6}$ y a una frecuencia de $100$ hz
-		\pause
-		\item La medición de interés es la \textbf{latencia entrada$\rightarrow$pose} 
-		\pause
-		\item Se omite la latencia de adquisición del periférico y del renderizado en Unity
-		\pause
-		\item Se registran el tiempo de integración por paso, el período efectivo del bucle, la antigüedad del comando al aplicarse y la separación entre datagramas de entrada
-	 \end{itemize}
+	\begin{columns}[c]
+		\begin{column}{0.66\textwidth}
+			Se ejecuta el sistema entero, se captura la información del hardware, se procesan las físicas y se muestra en el visualizador.
+			\begin{itemize}
+				\item Se utiliza \verb|CVODE| con una tolerancia de $10^{-6}$ y a una frecuencia de $100$ hz
+				\item La medición de interés es la \textbf{latencia entrada$\rightarrow$pose}
+				\item Se omite la latencia de adquisición del periférico y del renderizado en Unity
+				\item Se registran el tiempo de integración por paso, el período efectivo del bucle, la antigüedad del comando al aplicarse y la separación entre datagramas de entrada
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.32\textwidth}
+			\centering
+			% Demo video (first 30 s of demo.mp4). The movie path is relative to
+			% main.pdf (not \graphicspath); the box size comes from the poster
+			\movie[poster, showcontrols]{\includegraphics[height=0.66\textheight]{video_frame.png}}{img/demo_30s.mp4}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}{Resultados del lazo cerrado}
-	\centering
-	{\footnotesize
-	\begin{tabular}{lccc|ccc|cc}
-		\hline
-		 & \multicolumn{3}{c}{Latencia entrada$\rightarrow$pose} & \multicolumn{3}{c}{Integración por paso} & \multicolumn{2}{c}{Pasos $>10$ ms} \\
-		Vehículo & p50 & p95 & p99 & p50 & p95 & p99 & viva & const. \\
-		\hline
-		FF1600 & $15{,}5$ & $23{,}8$ & $28{,}8$ & $7{,}08$ & $16{,}43$ & $20{,}27$ & $34{,}6\%$ & $0{,}07\%$ \\
-		E36    & $15{,}4$ & $22{,}4$ & $27{,}7$ & $7{,}28$ & $14{,}82$ & $18{,}93$ & $32{,}7\%$ & $0{,}02\%$ \\
-		Civic  & $16{,}1$ & $25{,}6$ & $32{,}0$ & $7{,}93$ & $17{,}70$ & $22{,}99$ & $39{,}2\%$ & $0{,}02\%$ \\
-		\hline
-	\end{tabular}\par}
-	\vspace{0.6em}
-	\includegraphics[width=\textwidth, height=0.58\textheight, keepaspectratio]{latencia_lazo.pdf}
+	\begin{columns}[c]
+		\begin{column}{0.42\textwidth}
+			\centering
+			{\footnotesize
+			\setlength{\tabcolsep}{4pt}
+			\begin{tabular}{lccc|c}
+				\hline
+				 & \multicolumn{3}{c|}{Latencia} & Integración \\
+				 & \multicolumn{3}{c|}{entrada$\rightarrow$pose} & por paso \\
+				Vehículo & p50 & p95 & p99 & p50 \\
+				\hline
+				FF1600 & $15{,}5$ & $23{,}8$ & $28{,}8$ & $7{,}08$ \\
+				E36    & $15{,}4$ & $22{,}4$ & $27{,}7$ & $7{,}28$ \\
+				Civic  & $16{,}1$ & $25{,}6$ & $32{,}0$ & $7{,}93$ \\
+				\hline
+			\end{tabular}\par}
+		\end{column}
+		\begin{column}{0.56\textwidth}
+			\centering
+			\includegraphics[width=\linewidth, height=0.8\textheight, keepaspectratio]{latencia_lazo.pdf}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}{Costo por paso: entrada viva y constante}
 	\centering
 	\includegraphics[width=\textwidth, height=0.78\textheight, keepaspectratio]{paso_lazo.pdf}
 \end{frame}
-
-% The movie path is relative to main.pdf (not \graphicspath); the box size comes from the poster
-
 
 \section{Conclusiones y trabajo futuro}
 
@@ -1608,11 +1520,6 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 		\item Corregir fallos de OpenModelica y unificar entorno de ejecución
 		
 	\end{itemize}
-\end{frame}
-
-\begin{frame}{Demostración}
-	\centering
-	\movie[poster, showcontrols]{\includegraphics[height=0.75\textheight]{video_frame.png}}{img/demo.mp4}
 \end{frame}
 
 \begin{frame}[plain]
@@ -1659,6 +1566,21 @@ Se crea una aplicación en Python que se encarga de controlar el lazo y hacer qu
 			\end{enumerate}
 		\end{column}
 	\end{columns}
+\end{frame}
+
+\begin{frame}{Distancia de frenado}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{lccccc}
+			\hline
+			Modelo & $v_0$ (km/h) & Distancia (m) & $a$ media (m/s$^2$) & $a$ media (g) & $a$ pico (m/s$^2$) \\
+			\hline
+			FF1600 & $93$  & $32{,}5$ & $10{,}18$ & $1{,}04$ & $10{,}92$ \\
+			E36    & $116$ & $51{,}4$ & $10{,}06$ & $1{,}03$ & $10{,}54$ \\
+			Civic  & $119$ & $54{,}6$ & $10{,}09$ & $1{,}03$ & $10{,}65$ \\
+			\hline
+		\end{tabular}
+	\end{table}
 \end{frame}
 
 \end{document}
